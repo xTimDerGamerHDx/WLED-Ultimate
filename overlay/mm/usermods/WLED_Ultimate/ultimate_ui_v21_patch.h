@@ -12,11 +12,6 @@ const css=`
 @media(max-width:900px){.health-grid{grid-template-columns:repeat(3,1fr)}}@media(max-width:620px){.audio-metrics{grid-template-columns:repeat(2,1fr)}.health-grid{grid-template-columns:repeat(2,1fr)}}`;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 
-document.title='WLED Ultimate UI v2.1';
-document.querySelectorAll('.brand span').forEach(e=>e.textContent='Modern UI v2.1 · Live');
-document.querySelectorAll('.eyebrow').forEach(e=>{if(e.textContent.includes('WLED Ultimate'))e.textContent='WLED Ultimate UI v2.1'});
-document.querySelectorAll('.legacy a').forEach(a=>{if(a.textContent.includes('Ultimate v1'))a.href='/ultimate-v1'});
-
 let fxCategory='all';
 const favKey='wledUltimateFxFavoritesV21';
 function getFavs(){try{return new Set(JSON.parse(localStorage.getItem(favKey)||'[]').map(Number))}catch(e){return new Set()}}
@@ -44,17 +39,16 @@ renderEffects=function(){
 
 const audioCards=document.querySelectorAll('#page-audio .grid2 .card');
 if(audioCards.length>1){audioCards[1].innerHTML='<h3>Live Audio Monitor</h3><div class="sub">Echte AudioReactive FFT-Telemetrie aus der Firmware</div><div class="audio-metrics"><div class="audio-metric"><div class="k">Level</div><div class="v" id="aLevel">--</div></div><div class="audio-metric"><div class="k">Bass</div><div class="v" id="aBass">--</div></div><div class="audio-metric"><div class="k">Mids</div><div class="v" id="aMids">--</div></div><div class="audio-metric"><div class="k">Treble</div><div class="v" id="aTreble">--</div></div></div><div id="audioViz" class="audio-viz v21"></div><div class="telemetry-status"><span id="aPeakDot" class="peak-dot"></span><span id="aPeak">Kein Peak</span><span>·</span><span id="aSource">Telemetrie wird geladen…</span></div><div class="stat-table" style="margin-top:8px"><div class="key">Audio Processing</div><div id="aProcessing" class="val">--</div><div class="key">UDP Sync</div><div id="aSync" class="val">--</div></div>'}
-const audioNotice=document.querySelector('#page-audio .notice');if(audioNotice)audioNotice.textContent='UI v2.1 zeigt echte 16-Band-FFT-Werte des AudioReactive-Backends. Wenn AudioReactive in einem Build nicht verfügbar ist, wird das transparent als nicht verfügbar angezeigt.';
-animateAudio=function(){};
+const audioNotice=document.querySelector('#page-audio .notice');if(audioNotice)audioNotice.textContent='Das Dashboard zeigt echte 16-Band-FFT-Werte des AudioReactive-Backends. Wenn AudioReactive in einem Build nicht verfügbar ist, wird das transparent als nicht verfügbar angezeigt.';
+
 function ensureBars(){const box=document.getElementById('audioViz');if(!box)return;if(box.children.length!==16){box.innerHTML='';for(let i=0;i<16;i++)box.appendChild(document.createElement('i'))}}
-async function loadAudioTelemetry(){
- try{const r=await fetch('/ultimate/api/audio',{cache:'no-store'});if(!r.ok)throw Error(r.status);const a=await r.json();ensureBars();
+window.renderUltimateAudio=function(a){
+ try{ensureBars();
   if(!a.available){setText('aSource','Audio-Telemetrie nicht verfügbar');[...document.querySelectorAll('#audioViz i')].forEach(x=>x.style.height='5%');return}
   setText('aLevel',Math.round(a.level??0));setText('aBass',Math.round(a.bass??0));setText('aMids',Math.round(a.mids??0));setText('aTreble',Math.round(a.treble??0));setText('aSource',a.source||'AudioReactive');setText('aProcessing',a.processing?'Aktiv':'Aus');
   const dot=document.getElementById('aPeakDot');if(dot)dot.classList.toggle('on',!!a.peak);setText('aPeak',a.peak?'PEAK':'Kein Peak');const bins=Array.isArray(a.fft)?a.fft:[];document.querySelectorAll('#audioViz i').forEach((x,i)=>{const v=Math.max(0,Math.min(255,Number(bins[i]||0)));x.style.height=(5+(v/255)*95)+'%'});
  }catch(e){setText('aSource','Telemetrie offline');}
-}
-setInterval(()=>{if(typeof activePage!=='undefined'&&activePage==='audio')loadAudioTelemetry()},250);setTimeout(loadAudioTelemetry,350);
+};
 
 const hw=document.getElementById('page-hardware');
 if(hw&&!document.getElementById('v21Health'))hw.insertAdjacentHTML('beforeend','<div class="section card"><h3>Hardware Health</h3><div class="sub">Live-Bewertung aus WLED-Systemdaten und Ultimate-Capabilities</div><div id="v21Health" class="health-grid"></div></div><div class="section card"><h3>Build Capabilities</h3><div class="sub">Welche Ultimate-Funktionen diese Firmware tatsächlich bereitstellt</div><div id="v21Caps" class="cap-grid"></div></div>');

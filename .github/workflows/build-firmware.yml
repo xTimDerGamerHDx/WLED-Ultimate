@@ -66,7 +66,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: MoonModules/WLED-MM
-          ref: mdev
+          ref: 25a6073a61098deee4ed731c726f8e5a53db84bf  # mdev
           path: source
 
       - name: Install PlatformIO
@@ -135,13 +135,12 @@ jobs:
             --clobber
 
       - name: Upload firmware artifact
-        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: WLED-Ultimate-MM-${{ matrix.env }}
           path: dist/*.bin
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 7
 
   build-17dev:
     name: 17dev / ${{ matrix.env }}
@@ -166,7 +165,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wled/WLED
-          ref: main
+          ref: bb49248a21bbb12afd3ee21aac4905a012a6fbb3  # main
           path: source
 
       - name: Install PlatformIO
@@ -206,13 +205,12 @@ jobs:
             --clobber
 
       - name: Upload firmware artifact
-        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: WLED-Ultimate-17dev-${{ matrix.env }}
           path: dist/*.bin
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 7
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')

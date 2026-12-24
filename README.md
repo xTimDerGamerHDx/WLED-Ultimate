@@ -4,6 +4,12 @@ WLED Ultimate is a custom firmware project that combines the current WLED develo
 
 > Status: early development. Development builds are experimental and should be tested before production use.
 
+## Ultimate Dashboard v3
+
+Open `http://<controller-ip>/ultimate`. Old bookmarks for /ultimate-v1, /ultimate-v2, /ultimate-v2.1 and /ultimate-v3 redirect here. On mobile choose **Mehr** for the full menu. The standard WLED interface remains at /. Local favorites and show settings use their original browser storage keys. Browser automation requires an open tab.
+
+Firmware and flasher use the same pinned upstream revisions. MM uses mdev as of 2026-12-25. The experimental non-MM channel uses the last compatible AudioReactive bridge revision. Update both workflows together when changing a revision.
+
 ## Web Flasher
 
 WLED Ultimate includes a browser-based USB installer powered by ESP Web Tools.
@@ -46,7 +52,7 @@ Board-specific documentation:
 
 ### Ultimate-17dev
 
-Experimental channel based on `wled/WLED:main`. This repository treats current upstream `main` as the development base toward the next WLED generation rather than labeling it as a stable WLED 17 release.
+Experimental channel based on `wled/WLED:main`. This repository treats a compatible revision of upstream `main` as the development base toward the next WLED generation rather than labeling it as a stable WLED 17 release.
 
 Targets:
 
@@ -89,7 +95,10 @@ The CI workflow checks out the selected upstream source and injects the appropri
 
 ```bash
 git clone https://github.com/MoonModules/WLED-MM.git --branch mdev source
+git -C source checkout 25a6073a61098deee4ed731c726f8e5a53db84bf
 cp config/platformio_override.mm.ini source/platformio_override.ini
+cp -R overlay/mm/. source/
+python3 scripts/apply_mm_ultimate.py source
 cd source
 pio run -e ultimate_esp32_4mb
 ```
@@ -104,7 +113,10 @@ pio run -e ultimate_gledopto_gl_c_618wl
 
 ```bash
 git clone https://github.com/wled/WLED.git --branch main source
+git -C source checkout bb49248a21bbb12afd3ee21aac4905a012a6fbb3
 cp config/platformio_override.wled17.ini source/platformio_override.ini
+cp -R overlay/wled17/. source/
+python3 scripts/apply_wled17_ultimate.py source
 cd source
 pio run -e ultimate_wled17_esp32_eth
 ```

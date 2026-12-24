@@ -39,14 +39,8 @@ if '#include "ultimate_ui_v21_patch.h"' not in uh:
     marker = '#include "wled.h"\n'
     uh = uh.replace(marker, marker + '#include "ultimate_ui_v21_patch.h"\n', 1)
 
-# Turn the shared v2 HTML into v2.1 and load the small enhancement script.
+# Load favorites and live monitoring.
 ui = ui_v2_header.read_text(encoding="utf-8")
-ui = ui.replace('<title>WLED Ultimate UI v2</title>', '<title>WLED Ultimate UI v2.1</title>')
-ui = ui.replace('Modern UI v2 · Preview', 'Modern UI v2.1 · Live')
-ui = ui.replace('WLED Ultimate UI v2</div>', 'WLED Ultimate UI v2.1</div>')
-ui = ui.replace('href="/ultimate">Ultimate v1', 'href="/ultimate-v1">Ultimate v1')
-ui = ui.replace('V2 ist zusätzlich installiert. Nichts wird ersetzt.', 'V2.1 ist die Standard-Ultimate-Oberfläche. Die alte UI bleibt unter /ultimate-v1 erhalten.')
-ui = ui.replace('Ultimate UI v2 Preview', 'Ultimate UI v2.1')
 if '/ultimate-v21.js' not in ui:
     ui = ui.replace('</body>', '<script src="/ultimate-v21.js"></script>\n</body>', 1)
 ui_v2_header.write_text(ui, encoding="utf-8")
@@ -107,26 +101,6 @@ if "registerWLEDUltimateAudioFx();" not in uh:
     replacement = "      applyRuntimeSettings();\n#ifdef USERMOD_AUDIOREACTIVE\n      registerWLEDUltimateAudioFx();\n#endif\n      server.on(\"/ultimate\""
     uh = uh.replace(marker, replacement, 1)
 
-# Make UI v2.1 the normal Ultimate page, preserve v1 as fallback, retain v2 alias.
-legacy_route = '''      server.on("/ultimate", HTTP_GET, [](AsyncWebServerRequest *request) {
-        request->send_P(200, "text/html", WLED_ULTIMATE_PAGE);
-      });
-'''
-if 'server.on("/ultimate-v1"' not in uh:
-    if legacy_route not in uh:
-        raise SystemExit("unable to locate Ultimate v1 route")
-    routes = '''      server.on("/ultimate", HTTP_GET, [](AsyncWebServerRequest *request) {
-        request->send_P(200, "text/html", WLED_ULTIMATE_V2_PAGE);
-      });
-      server.on("/ultimate-v1", HTTP_GET, [](AsyncWebServerRequest *request) {
-        request->send_P(200, "text/html", WLED_ULTIMATE_PAGE);
-      });
-      server.on("/ultimate-v2", HTTP_GET, [](AsyncWebServerRequest *request) {
-        request->send_P(200, "text/html", WLED_ULTIMATE_V2_PAGE);
-      });
-'''
-    uh = uh.replace(legacy_route, routes, 1)
-
 # Serve the v2.1 extension and real audio telemetry API.
 if 'server.on("/ultimate-v21.js"' not in uh:
     marker = '      initDone = true;\n'
@@ -140,20 +114,6 @@ if 'server.on("/ultimate-v21.js"' not in uh:
     if marker not in uh:
         raise SystemExit("unable to locate MM route insertion marker")
     uh = uh.replace(marker, routes + marker, 1)
-
-# Make JSON info clearly advertise both interfaces and v2.1 control layer.
-uh = uh.replace('F("Control Layer v1")', 'F("Control Layer v2.1")')
-uh = uh.replace('createNestedArray("Ultimate UI")', 'createNestedArray("Ultimate UI v1")', 1)
-uh = uh.replace('page.add(F("/ultimate"));', 'page.add(F("/ultimate-v1"));', 1)
-if 'createNestedArray("Ultimate UI v2")' not in uh:
-    marker = '      page.add(F("/ultimate-v1"));\n'
-    if marker in uh:
-        info = '''      JsonArray pageV2 = user.createNestedArray("Ultimate UI v2.1");
-      pageV2.add(F("/ultimate"));
-'''
-        uh = uh.replace(marker, marker + info, 1)
-else:
-    uh = uh.replace('createNestedArray("Ultimate UI v2")', 'createNestedArray("Ultimate UI v2.1")')
 
 ultimate_header.write_text(uh, encoding="utf-8")
 
@@ -174,5 +134,6 @@ if "new WLEDUltimateUsermod" not in text:
     text = text[:end] + register_block + text[end:]
 
 usermods_list.write_text(text, encoding="utf-8")
-print("WLED Ultimate MM control layer + live AudioReactive telemetry + UI v2.1 registered")
+print("WLED Ultimate MM control layer + live AudioReactive telemetry + Dashboard v3 registered")
 runpy.run_path(str(Path(__file__).resolve().with_name("apply_audio_controls_v21.py")), run_name="__main__")
+runpy.run_path(str(Path(__file__).resolve().with_name("apply_platform_v3.py")), run_name="__main__")
