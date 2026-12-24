@@ -22,17 +22,11 @@ if not ultimate.exists():
 if not ui_v2_source.exists():
     raise SystemExit(f"missing shared Ultimate UI v2 header {ui_v2_source}")
 if not ui_v21_source.exists():
-    raise SystemExit(f"missing shared Ultimate UI v2.1 patch {ui_v21_source}")
+    raise SystemExit(f"missing shared Ultimate Dashboard v3 patch {ui_v21_source}")
 
-# UI v2.1 is shared by MM and 17dev so both channels expose the same frontend.
+# Dashboard v3 is shared by MM and 17dev so both channels expose the same frontend.
 ui_v2_target.parent.mkdir(parents=True, exist_ok=True)
 ui_text = ui_v2_source.read_text(encoding="utf-8")
-ui_text = ui_text.replace('<title>WLED Ultimate UI v2</title>', '<title>WLED Ultimate UI v2.1</title>')
-ui_text = ui_text.replace('Modern UI v2 · Preview', 'Modern UI v2.1 · Live')
-ui_text = ui_text.replace('WLED Ultimate UI v2</div>', 'WLED Ultimate UI v2.1</div>')
-ui_text = ui_text.replace('href="/ultimate">Ultimate v1', 'href="/ultimate-v1">Ultimate v1')
-ui_text = ui_text.replace('V2 ist zusätzlich installiert. Nichts wird ersetzt.', 'V2.1 ist die Standard-Ultimate-Oberfläche. Die alte UI bleibt unter /ultimate-v1 erhalten.')
-ui_text = ui_text.replace('Ultimate UI v2 Preview', 'Ultimate UI v2.1')
 if '/ultimate-v21.js' not in ui_text:
     ui_text = ui_text.replace('</body>', '<script src="/ultimate-v21.js"></script>\n</body>', 1)
 ui_v2_target.write_text(ui_text, encoding="utf-8")
@@ -126,26 +120,6 @@ if 'ultimate17AudioTelemetryJson' not in u:
 '''
     u = u.replace(marker, telemetry + marker, 1)
 
-# Make UI v2.1 the normal Ultimate route, preserve old page at /ultimate-v1.
-legacy_route = '''      server.on("/ultimate", HTTP_GET, [](AsyncWebServerRequest *request) {
-        request->send_P(200, "text/html", WLED_ULTIMATE_PAGE);
-      });
-'''
-if 'server.on("/ultimate-v1"' not in u:
-    if legacy_route not in u:
-        raise SystemExit("unable to locate 17dev Ultimate v1 route")
-    routes = '''      server.on("/ultimate", HTTP_GET, [](AsyncWebServerRequest *request) {
-        request->send_P(200, "text/html", WLED_ULTIMATE_V2_PAGE);
-      });
-      server.on("/ultimate-v1", HTTP_GET, [](AsyncWebServerRequest *request) {
-        request->send_P(200, "text/html", WLED_ULTIMATE_PAGE);
-      });
-      server.on("/ultimate-v2", HTTP_GET, [](AsyncWebServerRequest *request) {
-        request->send_P(200, "text/html", WLED_ULTIMATE_V2_PAGE);
-      });
-'''
-    u = u.replace(legacy_route, routes, 1)
-
 # Serve the v2.1 enhancement script and real audio telemetry endpoint.
 if 'server.on("/ultimate-v21.js"' not in u:
     marker = '      initDone = true;\n'
@@ -159,20 +133,6 @@ if 'server.on("/ultimate-v21.js"' not in u:
     if marker not in u:
         raise SystemExit("unable to locate 17dev route insertion marker")
     u = u.replace(marker, routes + marker, 1)
-
-# Make JSON info explicitly list both interfaces and the 2.1 control layer.
-u = u.replace('F("17dev Control Layer v1")', 'F("17dev Control Layer v2.1")')
-u = u.replace('createNestedArray("Ultimate UI")', 'createNestedArray("Ultimate UI v1")', 1)
-u = u.replace('p.add(F("/ultimate"));', 'p.add(F("/ultimate-v1"));', 1)
-if 'createNestedArray("Ultimate UI v2")' not in u and 'createNestedArray("Ultimate UI v2.1")' not in u:
-    marker = '      p.add(F("/ultimate-v1"));\n'
-    if marker in u:
-        info = '''      JsonArray p2 = user.createNestedArray("Ultimate UI v2.1");
-      p2.add(F("/ultimate"));
-'''
-        u = u.replace(marker, marker + info, 1)
-else:
-    u = u.replace('createNestedArray("Ultimate UI v2")', 'createNestedArray("Ultimate UI v2.1")')
 
 # WLED 17dev no longer exposes the old doSerializeConfig global. Queue config
 # writes from the JSON callback and perform serializeConfigToFS() later in loop().
@@ -222,6 +182,6 @@ else:
 
 u = u.replace("serializeConfig();", "serializeConfigToFS();")
 ultimate.write_text(u, encoding="utf-8")
-print("WLED Ultimate 17dev bridge + live AudioReactive telemetry + UI v2.1 adapted")
+print("WLED Ultimate 17dev bridge + live AudioReactive telemetry + Dashboard v3 adapted")
 runpy.run_path(str(Path(__file__).resolve().with_name("apply_audio_controls_v21.py")), run_name="__main__")
 runpy.run_path(str(Path(__file__).resolve().with_name("apply_platform_v3.py")), run_name="__main__")

@@ -66,7 +66,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: MoonModules/WLED-MM
-          ref: mdev
+          ref: 25a6073a61098deee4ed731c726f8e5a53db84bf  # mdev
           path: source
 
       - name: Install PlatformIO
@@ -166,7 +166,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wled/WLED
-          ref: main
+          ref: bb49248a21bbb12afd3ee21aac4905a012a6fbb3  # main
           path: source
 
       - name: Install PlatformIO

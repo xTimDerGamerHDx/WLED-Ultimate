@@ -19,10 +19,6 @@ def wire_ui(ui: Path):
     if not ui.exists():
         raise SystemExit(f"missing {ui}")
     text = ui.read_text(encoding="utf-8")
-    text = text.replace('<title>WLED Ultimate UI v2.1</title>', '<title>WLED Ultimate UI v3</title>')
-    text = text.replace('Modern UI v2.1 · Live', 'Ultimate Platform v3')
-    text = text.replace('WLED Ultimate UI v2.1</div>', 'WLED Ultimate Platform v3</div>')
-    text = text.replace('Ultimate UI v2.1', 'Ultimate Platform v3')
     if '/ultimate-platform-v3.js' not in text:
         marker = '<script src="/ultimate-audio-controls-v21.js"></script>'
         if marker not in text:
@@ -58,6 +54,11 @@ def add_common_routes(u: str) -> str:
         request->send(response);
       });
 '''
+    for alias in ("/ultimate-v1", "/ultimate-v2", "/ultimate-v2.1", "/ultimate-v3", "/ultimate/"):
+        routes += f'''      server.on("{alias}", HTTP_GET, [](AsyncWebServerRequest *request) {{
+        request->redirect("/ultimate");
+      }});
+'''
     return u.replace(marker, routes + marker, 1)
 
 def wire_mm():
@@ -77,8 +78,6 @@ def wire_mm():
             raise SystemExit("unable to locate MM platform include marker")
         u = u.replace(marker, marker + '#include "ultimate_platform_v3.h"\n#include "ultimate_platform_v3_extra.h"\n', 1)
     u = add_common_routes(u)
-    u = u.replace('F("Control Layer v2.1")', 'F("Control Layer v3")')
-    u = u.replace('createNestedArray("Ultimate UI v2.1")', 'createNestedArray("Ultimate Platform v3")')
     ultimate.write_text(u, encoding="utf-8")
     print("Ultimate Platform v3 wired for MoonModules")
 
@@ -99,8 +98,6 @@ def wire_17dev():
             raise SystemExit("unable to locate 17dev platform include marker")
         u = u.replace(marker, marker + '#include "ultimate_platform_v3.h"\n#include "ultimate_platform_v3_extra.h"\n', 1)
     u = add_common_routes(u)
-    u = u.replace('F("17dev Control Layer v2.1")', 'F("17dev Control Layer v3")')
-    u = u.replace('createNestedArray("Ultimate UI v2.1")', 'createNestedArray("Ultimate Platform v3")')
     ultimate.write_text(u, encoding="utf-8")
     print("Ultimate Platform v3 wired for WLED 17dev")
 

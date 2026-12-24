@@ -4,6 +4,7 @@ static const char WLED_ULTIMATE_PLATFORM_V3_EXTRA_JS[] PROGMEM = R"UV3X(
 (()=>{
 'use strict';
 if(document.getElementById('ultimateV3ExtraMarker')) return;
+const {clamp,randomFx}=window.ultimateHelpers;
 const XKEY='ultimateV3x:', X={g:(k,d)=>{try{const v=localStorage.getItem(XKEY+k);return v===null?d:JSON.parse(v)}catch(e){return d}},s:(k,v)=>{localStorage.setItem(XKEY+k,JSON.stringify(v));return v}};
 const XQ=id=>document.getElementById(id), XE=s=>String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 function xnav(n,l,i){const p=XQ('nav');if(!p||p.querySelector('[data-page="'+n+'"]'))return;const b=document.createElement('button');b.dataset.page=n;b.innerHTML='<span class="ico">'+i+'</span>'+l;b.onclick=()=>page(n);p.appendChild(b)}
@@ -17,7 +18,6 @@ xpage('integrations',
 '<div class="card"><h3>Webhook Actions</h3><div class="sub">HTTP-Aktion direkt aus Ultimate testen</div><div class="v3l"><input id="v3xHookUrl" class="v3f" placeholder="http://server/api/webhook"><select id="v3xHookMethod" class="v3f"><option>GET</option><option>POST</option></select><textarea id="v3xHookBody" class="v3f" rows="4" placeholder="{&quot;event&quot;:&quot;wled&quot;}"></textarea></div><button id="v3xHookGo" class="btn primary" style="margin-top:8px">Senden</button><div id="v3xHookS" class="sub" style="margin-top:8px">Bereit</div></div>'+
 '<div class="card"><h3>API Explorer</h3><div class="sub">WLED/Ultimate Endpunkte testen</div><div class="v3r" style="margin-top:8px"><select id="v3xApiMethod" class="v3f"><option>GET</option><option>POST</option></select><input id="v3xApiPath" class="v3f" style="flex:1" value="/json/info"></div><textarea id="v3xApiBody" class="v3f" rows="5" style="width:100%;margin-top:8px" placeholder="{&quot;on&quot;:true}"></textarea><button id="v3xApiGo" class="btn primary" style="margin-top:8px">Request</button><div id="v3xApiOut" class="v3c" style="margin-top:8px"></div></div>'+
 '<div class="card"><h3>Sensor Reactive</h3><div class="sub">JSON-Wert beobachten und Aktion auslösen</div><div class="v3r" style="margin-top:8px"><select id="v3xSensorSrc" class="v3f"><option value="/json/info">/json/info</option><option value="/json/state">/json/state</option></select><input id="v3xSensorPath" class="v3f" placeholder="wifi.rssi"><select id="v3xSensorCmp" class="v3f"><option value="gt">&gt;</option><option value="lt">&lt;</option></select><input id="v3xSensorVal" class="v3f" style="width:80px" type="number" value="-75"></div><div class="v3r" style="margin-top:8px"><select id="v3xSensorAct" class="v3f"><option value="brightness">Helligkeit</option><option value="preset">Preset</option><option value="random">Smart Random</option></select><input id="v3xSensorArg" class="v3f" style="width:80px" value="128"><label class="sw"><input id="v3xSensorOn" type="checkbox"><span></span></label><span class="sub">Aktiv</span></div><div id="v3xSensorS" class="sub" style="margin-top:8px">Aus</div></div>'+
-'<div class="card"><h3>Feature Modules</h3><div class="sub">Bestehende Ultimate Runtime-Master</div><div id="v3xModules" class="v3l"></div></div>'+
 '<div class="card"><h3>Storage / Files</h3><div class="sub">LittleFS und WLED Dateiverwaltung</div><div class="stat-table"><div class="key">FS genutzt</div><div id="v3xFs" class="val">--</div><div class="key">Heap</div><div id="v3xHeap" class="val">--</div></div><div class="v3r" style="margin-top:8px"><a class="btn" href="/edit">WLED File Editor</a><button id="v3xStorageExport" class="btn">Storage Report</button></div></div>'+
 '</div>');
 
@@ -41,7 +41,6 @@ function pathGet(o,p){return String(p||'').split('.').filter(Boolean).reduce((a,
 XQ('v3xSensorOn').checked=X.g('sensorOn',false);XQ('v3xSensorOn').onchange=e=>X.s('sensorOn',e.target.checked);
 setInterval(async()=>{if(!X.g('sensorOn',false))return;try{const j=await getJson(XQ('v3xSensorSrc').value),v=Number(pathGet(j,XQ('v3xSensorPath').value)),t=Number(XQ('v3xSensorVal').value),hit=XQ('v3xSensorCmp').value==='gt'?v>t:v<t;XQ('v3xSensorS').textContent='Wert '+v+(hit?' · TRIGGER':'');if(hit){const a=XQ('v3xSensorAct').value,arg=XQ('v3xSensorArg').value;if(a==='brightness')send({bri:clamp(arg,1,255)},true);else if(a==='preset')send({ps:+arg},true);else if(typeof randomFx==='function')randomFx()}}catch(e){XQ('v3xSensorS').textContent='Fehler '+e.message}},2200);
 
-function mods(){const u=state.ultimate||{},d=[['advancedAudioEngine','Audio Engine'],['particleFx','Particle FX'],['audioParticleFx','Audio Particle'],['wledMmEffects','MM Effects'],['ethernet','Ethernet'],['wifiFallback','WiFi Fallback'],['audioUdpSync','Audio UDP Sync'],['highPerformanceMode','Performance'],['psramLedBuffer','PSRAM Buffer'],['experimentalEffects','Experimental']];XQ('v3xModules').innerHTML=d.map(x=>'<div class="v3r"><span class="sub" style="flex:1">'+x[1]+'</span><label class="sw"><input data-mod="'+x[0]+'" type="checkbox" '+(u[x[0]]?'checked':'')+'><span></span></label></div>').join('');XQ('v3xModules').querySelectorAll('[data-mod]').forEach(e=>e.onchange=()=>send({ultimate:{[e.dataset.mod]:e.target.checked}},true))}
 XQ('v3xStorageExport').onclick=()=>xdl('wled-storage-report.json',JSON.stringify({time:new Date().toISOString(),fs:info.fs||{},heap:info.freeheap,psram:(state.ultimate||{}).psramAvailable},null,2),'application/json');
 
 const profiles={auto:'Automatische Erkennung aus WLED JSON.',esp32:'Classic ESP32: Boot-/Strapping-Pins beachten; PSRAM meist nicht vorhanden.',esp32s3:'ESP32-S3: PSRAM/USB-Pins und Flash/PSRAM-Modus prüfen.',gledopto:'GL-C-618WL: LAN8720, PDM-Mic, Relay und feste Board-Pins verwenden.',hub75:'HUB75: viele GPIOs belegt; Matrix-Mapping vor freien Usermod-Pins planen.'};
@@ -59,17 +58,25 @@ function power(){const n=Number((info.leds||{}).count)||0,ma=clamp(XQ('v3xMaLed'
 XQ('v3xMaLed').onchange=power;XQ('v3xVolt').onchange=power;
 
 let wh=X.g('wifiHistory',[]);
-setInterval(()=>{const r=Number((info.wifi||{}).rssi);if(Number.isFinite(r)){wh.push(r);wh=wh.slice(-60);X.s('wifiHistory',wh);const min=Math.min(...wh),max=Math.max(...wh),avg=Math.round(wh.reduce((a,b)=>a+b,0)/wh.length);XQ('v3xWr').textContent=r+' dBm';XQ('v3xWstats').textContent=min+' / '+avg+' / '+max+' dBm'}XQ('v3xWch').textContent=(info.wifi||{}).channel||'--';XQ('v3xWb').textContent=(info.wifi||{}).bssid||'--';power();mods();board();const d={ip:info.ip,version:info.ver,fps:(info.leds||{}).fps,leds:(info.leds||{}).count,rssi:(info.wifi||{}).rssi,effect:effects[seg().fx]||seg().fx,audio:(document.getElementById('v3Aud')||{}).textContent};XQ('v3xDisplayData').textContent=JSON.stringify(d,null,2);XQ('v3xFs').textContent=info.fs&&info.fs.t?bytes(info.fs.u)+' / '+bytes(info.fs.t):'--';XQ('v3xHeap').textContent=bytes(info.freeheap)},1900);
+setInterval(()=>{const r=Number((info.wifi||{}).rssi);if(Number.isFinite(r)){wh.push(r);wh=wh.slice(-60);X.s('wifiHistory',wh);const min=Math.min(...wh),max=Math.max(...wh),avg=Math.round(wh.reduce((a,b)=>a+b,0)/wh.length);XQ('v3xWr').textContent=r+' dBm';XQ('v3xWstats').textContent=min+' / '+avg+' / '+max+' dBm'}XQ('v3xWch').textContent=(info.wifi||{}).channel||'--';XQ('v3xWb').textContent=(info.wifi||{}).bssid||'--';power();board();const d={ip:info.ip,version:info.ver,fps:(info.leds||{}).fps,leds:(info.leds||{}).count,rssi:(info.wifi||{}).rssi,effect:effects[seg().fx]||seg().fx,audio:(document.getElementById('v3Aud')||{}).textContent};XQ('v3xDisplayData').textContent=JSON.stringify(d,null,2);XQ('v3xFs').textContent=info.fs&&info.fs.t?bytes(info.fs.u)+' / '+bytes(info.fs.t):'--';XQ('v3xHeap').textContent=bytes(info.freeheap)},1900);
 XQ('v3xDisplayExport').onclick=()=>xdl('wled-companion.json',XQ('v3xDisplayData').textContent,'application/json');
 
 let installPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;const p=document.createElement('button');p.className='btn primary';p.textContent='Ultimate App installieren';p.onclick=async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null}};const card=XQ('page-backup');if(card)card.querySelector('.v3g').prepend(p)});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/ultimate-sw.js').catch(()=>{});
-mods();board();power();
+board();power();
 })();
 )UV3X";
 
 static const char WLED_ULTIMATE_MANIFEST_V3[] PROGMEM = R"UV3M({"name":"WLED Ultimate","short_name":"Ultimate","start_url":"/ultimate","display":"standalone","background_color":"#050908","theme_color":"#25e58f","icons":[]})UV3M";
 
 static const char WLED_ULTIMATE_SW_V3[] PROGMEM = R"UV3S(
-const C='wled-ultimate-v3';self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['/ultimate']))));self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request).then(r=>{const x=r.clone();caches.open(C).then(c=>c.put(e.request,x));return r}).catch(()=>caches.match(e.request)))});
+const cacheName='ultimate-shell-3.1';
+const shell=['/ultimate','/ultimate-v21.js','/ultimate-audio-controls-v21.js','/ultimate-platform-v3.js','/ultimate-platform-v3-extra.js','/ultimate-manifest.json'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(shell)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(Promise.all([caches.delete('wled-ultimate-v3'),self.clients.claim()])));
+self.addEventListener('fetch',e=>{
+ const u=new URL(e.request.url);
+ if(e.request.method!=='GET'||u.origin!==location.origin||u.search||!shell.includes(u.pathname))return;
+ e.respondWith(fetch(e.request).catch(()=>caches.open(cacheName).then(c=>c.match(e.request))));
+});
 )UV3S";
