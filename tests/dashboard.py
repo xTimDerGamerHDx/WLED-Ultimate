@@ -18,7 +18,7 @@ assert 'WLED_ULTIMATE_PAGE' not in cpp
 assert not any('href="/ultimate-v' in s for s in routes.values())
 mocks={'/json/state':dict(on=True,bri=150,seg=[dict(id=0,fx=1,pal=0,sx=50,ix=90,col=[[255,100,30]],start=0,stop=30)],ultimate={'particleFx':True} ),'/json/info':dict(leds=dict(count=30,fps=42),wifi={'rssi':-55},freeheap=83000,fs={},ver='MM'),'/json/eff':['Solid','Particle','Beat'],'/json/pal':['Warm','Cool'],'/presets.json':{'1':{'n':'Test'}},'/ultimate/api/audio':dict(available=True,level=34,fft=[24]*16),'/ultimate/api/audio-config':dict(available=True,gain=40)}
 with sync_playwright() as pw:
- b=pw.chromium.launch(args=['--no-sandbox'])
+ b=pw.chromium.launch(channel="chrome")
  for width in [390,1920]:
   p=b.new_page(viewport=dict(width=width,height=850))
   errors=[]; counts=collections.Counter()
