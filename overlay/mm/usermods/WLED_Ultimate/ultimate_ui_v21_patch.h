@@ -40,7 +40,7 @@ renderEffects=function(){
 const audioCards=document.querySelectorAll('#page-audio .grid2 .card');
 if(audioCards.length>1){audioCards[1].innerHTML='<h3>Live Audio Monitor</h3><div class="sub">Echte AudioReactive FFT-Telemetrie aus der Firmware</div><div class="audio-metrics"><div class="audio-metric"><div class="k">Level</div><div class="v" id="aLevel">--</div></div><div class="audio-metric"><div class="k">Bass</div><div class="v" id="aBass">--</div></div><div class="audio-metric"><div class="k">Mids</div><div class="v" id="aMids">--</div></div><div class="audio-metric"><div class="k">Treble</div><div class="v" id="aTreble">--</div></div></div><div id="audioViz" class="audio-viz v21"></div><div class="telemetry-status"><span id="aPeakDot" class="peak-dot"></span><span id="aPeak">Kein Peak</span><span>·</span><span id="aSource">Telemetrie wird geladen…</span></div><div class="stat-table" style="margin-top:8px"><div class="key">Audio Processing</div><div id="aProcessing" class="val">--</div><div class="key">UDP Sync</div><div id="aSync" class="val">--</div></div>'}
 const audioNotice=document.querySelector('#page-audio .notice');if(audioNotice)audioNotice.textContent='Das Dashboard zeigt echte 16-Band-FFT-Werte des AudioReactive-Backends. Wenn AudioReactive in einem Build nicht verfügbar ist, wird das transparent als nicht verfügbar angezeigt.';
-animateAudio=function(){};
+
 function ensureBars(){const box=document.getElementById('audioViz');if(!box)return;if(box.children.length!==16){box.innerHTML='';for(let i=0;i<16;i++)box.appendChild(document.createElement('i'))}}
 window.renderUltimateAudio=function(a){
  try{ensureBars();
@@ -48,8 +48,7 @@ window.renderUltimateAudio=function(a){
   setText('aLevel',Math.round(a.level??0));setText('aBass',Math.round(a.bass??0));setText('aMids',Math.round(a.mids??0));setText('aTreble',Math.round(a.treble??0));setText('aSource',a.source||'AudioReactive');setText('aProcessing',a.processing?'Aktiv':'Aus');
   const dot=document.getElementById('aPeakDot');if(dot)dot.classList.toggle('on',!!a.peak);setText('aPeak',a.peak?'PEAK':'Kein Peak');const bins=Array.isArray(a.fft)?a.fft:[];document.querySelectorAll('#audioViz i').forEach((x,i)=>{const v=Math.max(0,Math.min(255,Number(bins[i]||0)));x.style.height=(5+(v/255)*95)+'%'});
  }catch(e){setText('aSource','Telemetrie offline');}
-}
-;
+};
 
 const hw=document.getElementById('page-hardware');
 if(hw&&!document.getElementById('v21Health'))hw.insertAdjacentHTML('beforeend','<div class="section card"><h3>Hardware Health</h3><div class="sub">Live-Bewertung aus WLED-Systemdaten und Ultimate-Capabilities</div><div id="v21Health" class="health-grid"></div></div><div class="section card"><h3>Build Capabilities</h3><div class="sub">Welche Ultimate-Funktionen diese Firmware tatsächlich bereitstellt</div><div id="v21Caps" class="cap-grid"></div></div>');

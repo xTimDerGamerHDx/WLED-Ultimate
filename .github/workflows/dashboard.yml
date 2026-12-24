@@ -1,0 +1,24 @@
+name: Ultimate dashboard
+on: [pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: MoonModules/WLED-MM
+          ref: 25a6073a61098deee4ed731c726f8e5a53db84bf
+          path: source
+      - name: Assemble MM dashboard
+        run: |
+          cp -R overlay/mm/. source/
+          python3 scripts/apply_mm_ultimate.py source
+      - name: Check desktop and mobile against simulated WLED API
+        run: |
+          python3 -m pip install playwright==1.51.0
+          python3 -m playwright install chromium
+          python3 tests/dashboard.py source
